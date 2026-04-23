@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>You're Invited ✦</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #FDFAF6; --warm-white: #FAF7F2; --border: #E8E2D9;
+    --text-dark: #2C2420; --text-mid: #6B5E57; --text-light: #9E918A;
+    --gold: #B8963E; --gold-light: #F5EDD6; --gold-border: #D4B87A;
+    --green: #3B6D11; --green-light: #EAF3DE;
+    --red: #A32D2D; --red-light: #FCEBEB;
+    --pink: #993556; --pink-light: #FBEAF0;
+    --amber: #854F0B; --amber-light: #FAEEDA;
+  }
+  body { font-family: 'Jost', sans-serif; background: var(--cream); color: var(--text-dark); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 3rem 1.5rem 5rem; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  .fade { animation: fadeUp 0.45s ease both; }
+
+  .ornament { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--gold); letter-spacing: 0.4em; margin-bottom: 2rem; opacity: 0.6; }
+
+  /* ── Setup screen ── */
+  #setup-screen { width:100%; max-width:420px; background:#fff; border:1px solid var(--border); border-left:3px solid var(--gold); border-radius:12px; padding:1.75rem; }
+  #setup-screen h2 { font-family:'Cormorant Garamond',serif; font-size:1.2rem; font-weight:400; margin-bottom:0.25rem; }
+  #setup-screen p  { font-size:0.78rem; color:var(--text-light); margin-bottom:1.25rem; line-height:1.6; }
+  .setup-field { margin-bottom:0.75rem; }
+  .setup-field label { font-size:0.68rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-light); display:block; margin-bottom:4px; }
+  .setup-field input { width:100%; padding:9px 12px; font-size:0.82rem; font-family:monospace; border:1px solid var(--border); border-radius:6px; background:var(--warm-white); color:var(--text-dark); outline:none; }
+  .setup-field input:focus { border-color:var(--gold-border); }
+  #btn-setup { width:100%; margin-top:0.5rem; background:var(--text-dark); color:#fff; border:none; padding:11px; border-radius:7px; font-family:'Jost',sans-serif; font-size:0.78rem; letter-spacing:0.12em; text-transform:uppercase; cursor:pointer; transition:background 0.2s; }
+  #btn-setup:hover { background:var(--gold); }
+  #setup-error { font-size:0.76rem; color:var(--red); margin-top:0.6rem; display:none; line-height:1.5; }
+
+  /* ── Entry screen ── */
+  #entry-screen { width:100%; max-width:380px; text-align:center; display:none; }
+  .couple-name { font-family:'Cormorant Garamond',serif; font-size:3rem; font-weight:300; line-height:1.1; }
+  .couple-name em { font-style:italic; color:var(--gold); }
+  .wedding-date { font-size:0.72rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-light); margin:0.5rem 0 2.5rem; }
+  .divider { display:flex; align-items:center; gap:1rem; margin-bottom:2rem; }
+  .divider-line { flex:1; height:1px; background:var(--border); }
+  .divider-star { color:var(--gold); font-size:0.75rem; opacity:0.55; }
+  .entry-label { font-size:0.68rem; text-transform:uppercase; letter-spacing:0.15em; color:var(--text-light); margin-bottom:0.6rem; }
+  #code-input { width:100%; padding:14px 18px; font-size:1.1rem; font-family:monospace; text-align:center; letter-spacing:0.2em; text-transform:uppercase; border:1px solid var(--border); border-radius:8px; background:#fff; color:var(--text-dark); outline:none; margin-bottom:0.75rem; transition:border-color 0.2s, box-shadow 0.2s; }
+  #code-input:focus { border-color:var(--gold-border); box-shadow:0 0 0 3px rgba(184,150,62,0.1); }
+  #btn-enter { width:100%; background:var(--text-dark); color:#fff; border:none; padding:13px; border-radius:8px; font-family:'Jost',sans-serif; font-size:0.78rem; letter-spacing:0.15em; text-transform:uppercase; cursor:pointer; transition:background 0.2s; }
+  #btn-enter:hover { background:var(--gold); }
+  #btn-enter:disabled { opacity:0.5; cursor:not-allowed; }
+  #error-msg { font-size:0.78rem; color:var(--red); margin-top:0.75rem; display:none; line-height:1.5; }
+  #spinner   { font-size:0.8rem; color:var(--text-light); margin-top:1rem; display:none; }
+
+  /* ── Invite card ── */
+  #invite-screen { width:100%; max-width:520px; display:none; }
+  .invite-card { background:#fff; border:1px solid var(--border); border-radius:16px; overflow:hidden; margin-bottom:1.25rem; }
+  .invite-header { background:var(--text-dark); color:#fff; padding:2.5rem 2rem 2rem; text-align:center; }
+  .inv-ornament { font-size:0.7rem; letter-spacing:0.35em; opacity:0.35; text-transform:uppercase; margin-bottom:0.75rem; }
+  .inv-greeting { font-family:'Cormorant Garamond',serif; font-size:0.95rem; font-weight:300; opacity:0.55; margin-bottom:0.2rem; }
+  .inv-name { font-family:'Cormorant Garamond',serif; font-size:2.4rem; font-weight:300; font-style:italic; color:var(--gold-border); line-height:1.15; margin-bottom:0.35rem; }
+  .inv-sub { font-size:0.68rem; letter-spacing:0.14em; text-transform:uppercase; opacity:0.35; }
+  .invite-body { padding:2rem; }
+  .invite-intro { text-align:center; font-family:'Cormorant Garamond',serif; font-size:1rem; font-style:italic; color:var(--text-mid); line-height:1.75; margin-bottom:1.75rem; }
+  .events-heading { font-size:0.66rem; text-transform:uppercase; letter-spacing:0.15em; color:var(--text-light); margin-bottom:0.9rem; }
+  .event-block { border:1px solid var(--border); border-radius:10px; padding:1rem 1.25rem; margin-bottom:0.6rem; display:flex; gap:1rem; align-items:flex-start; transition:border-color 0.2s, background 0.2s; }
+  .event-block.declined { opacity:0.45; }
+  .event-icon { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.95rem; flex-shrink:0; }
+  .ev-wedding .event-icon { background:var(--gold-light); }
+  .ev-haldi   .event-icon { background:var(--amber-light); }
+  .ev-sangeet .event-icon { background:var(--pink-light); }
+  .ev-mehendi .event-icon { background:var(--green-light); }
+  .event-name { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.1em; font-weight:500; margin-bottom:3px; }
+  .ev-wedding .event-name { color:var(--gold); }
+  .ev-haldi   .event-name { color:var(--amber); }
+  .ev-sangeet .event-name { color:var(--pink); }
+  .ev-mehendi .event-name { color:var(--green); }
+  .event-venue { font-size:0.82rem; color:var(--text-mid); }
+  .event-date  { font-size:0.76rem; color:var(--text-light); margin-top:2px; }
+
+  /* ── RSVP steps inside card ── */
+  .rsvp-section { background:var(--warm-white); border-radius:10px; padding:1.5rem; margin-top:1.5rem; text-align:center; }
+  .rsvp-question { font-family:'Cormorant Garamond',serif; font-size:1.2rem; font-style:italic; color:var(--text-dark); margin-bottom:1rem; }
+  .rsvp-sub { font-size:0.78rem; color:var(--text-light); margin-bottom:1rem; line-height:1.5; }
+
+  .rsvp-btns { display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap; }
+  .btn-yes { background:var(--text-dark); color:#fff; border:none; padding:11px 28px; border-radius:7px; font-family:'Jost',sans-serif; font-size:0.76rem; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; transition:background 0.2s; }
+  .btn-yes:hover { background:var(--green); }
+  .btn-no  { background:#fff; color:var(--text-mid); border:1px solid var(--border); padding:11px 28px; border-radius:7px; font-family:'Jost',sans-serif; font-size:0.76rem; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; transition:all 0.2s; }
+  .btn-no:hover { border-color:var(--red); color:var(--red); background:var(--red-light); }
+
+  /* Headcount step */
+  .headcount-wrap { display:flex; align-items:center; justify-content:center; gap:1rem; margin:0.5rem 0 1.25rem; }
+  .count-btn { width:36px; height:36px; border-radius:50%; border:1px solid var(--border); background:#fff; font-size:1.1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--text-dark); transition:all 0.15s; flex-shrink:0; }
+  .count-btn:hover { border-color:var(--gold-border); background:var(--gold-light); }
+  .count-num { font-family:'Cormorant Garamond',serif; font-size:2.2rem; font-weight:300; min-width:2rem; text-align:center; line-height:1; }
+  .count-label { font-size:0.7rem; color:var(--text-light); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:0.25rem; }
+
+  /* Event selection (attending / not-attending per event) */
+  .event-select-block {
+    border:1px solid var(--border); border-radius:10px; padding:0.9rem 1.1rem;
+    margin-bottom:0.6rem; display:flex; align-items:center; justify-content:space-between;
+    gap:1rem; cursor:pointer; transition:border-color 0.15s, background 0.15s;
+  }
+  .event-select-block.attending { border-color:var(--green); background:var(--green-light); }
+  .event-select-block.skipping  { border-color:var(--border); background:#fff; opacity:0.55; }
+  .ev-select-left { display:flex; align-items:center; gap:0.75rem; }
+  .ev-select-icon { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.9rem; flex-shrink:0; }
+  .ev-wedding .ev-select-icon { background:var(--gold-light); }
+  .ev-haldi   .ev-select-icon { background:var(--amber-light); }
+  .ev-sangeet .ev-select-icon { background:var(--pink-light); }
+  .ev-mehendi .ev-select-icon { background:var(--green-light); }
+  .ev-select-name { font-size:0.78rem; font-weight:500; text-transform:uppercase; letter-spacing:0.08em; }
+  .ev-wedding .ev-select-name { color:var(--gold); }
+  .ev-haldi   .ev-select-name { color:var(--amber); }
+  .ev-sangeet .ev-select-name { color:var(--pink); }
+  .ev-mehendi .ev-select-name { color:var(--green); }
+  .ev-select-date { font-size:0.72rem; color:var(--text-light); margin-top:1px; }
+  .ev-toggle { width:22px; height:22px; border-radius:50%; border:1.5px solid var(--border); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:0.7rem; color:transparent; transition:all 0.15s; }
+  .event-select-block.attending .ev-toggle { border-color:var(--green); background:var(--green); color:#fff; }
+
+  .btn-submit { width:100%; background:var(--text-dark); color:#fff; border:none; padding:13px; border-radius:8px; font-family:'Jost',sans-serif; font-size:0.78rem; letter-spacing:0.12em; text-transform:uppercase; cursor:pointer; transition:background 0.2s; margin-top:0.25rem; }
+  .btn-submit:hover { background:var(--green); }
+  .btn-submit:disabled { opacity:0.4; cursor:not-allowed; }
+
+  .rsvp-saving-msg { font-size:0.78rem; color:var(--text-light); margin-top:0.75rem; display:none; text-align:center; }
+
+  /* Confirmed */
+  #rsvp-confirmed { display:none; text-align:center; padding:1.5rem 1rem; }
+  .confirmed-icon { font-size:2rem; margin-bottom:0.5rem; }
+  .confirmed-text { font-family:'Cormorant Garamond',serif; font-size:1.05rem; font-style:italic; color:var(--text-mid); margin-bottom:1rem; }
+  .confirmed-summary { background:var(--warm-white); border-radius:8px; padding:1rem 1.25rem; text-align:left; }
+  .confirmed-summary-label { font-size:0.66rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--text-light); margin-bottom:0.6rem; }
+  .confirmed-event-row { display:flex; align-items:center; gap:0.6rem; font-size:0.8rem; padding:3px 0; }
+  .confirmed-event-row .tick { color:var(--green); font-size:0.8rem; }
+  .confirmed-event-row .cross { color:var(--text-light); font-size:0.8rem; }
+
+  .footer-note { text-align:center; font-size:0.7rem; color:var(--text-light); letter-spacing:0.06em; }
+
+  /* Step visibility helpers */
+  .step { display:none; }
+  .step.active { display:block; animation:fadeUp 0.4s ease both; }
+
+  /* ── Photo upload ── */
+  .photo-section { margin-top: 1.25rem; background: var(--warm-white); border-radius: 10px; padding: 1.5rem; text-align: center; animation: fadeUp 0.5s ease both; }
+  .photo-title { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-style: italic; color: var(--text-dark); margin-bottom: 0.3rem; }
+  .photo-sub { font-size: 0.78rem; color: var(--text-light); margin-bottom: 1.1rem; line-height: 1.5; }
+  .photo-drop {
+    border: 1.5px dashed var(--gold-border); border-radius: 10px; padding: 1.5rem 1rem;
+    cursor: pointer; transition: background 0.2s; position: relative; background: #fff;
+  }
+  .photo-drop:hover { background: var(--gold-light); }
+  .photo-drop input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .photo-drop-icon { font-size: 1.6rem; margin-bottom: 0.4rem; }
+  .photo-drop-text { font-size: 0.78rem; color: var(--text-mid); }
+  .photo-preview { margin-top: 0.9rem; display: none; }
+  .photo-preview img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+  .btn-upload-photo { width: 100%; margin-top: 0.75rem; background: var(--text-dark); color: #fff; border: none; padding: 11px; border-radius: 7px; font-family: 'Jost', sans-serif; font-size: 0.76rem; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; display: none; }
+  .btn-upload-photo:hover { background: var(--gold); }
+  .btn-upload-photo:disabled { opacity: 0.4; cursor: not-allowed; }
+  .photo-status { font-size: 0.76rem; color: var(--text-light); margin-top: 0.6rem; display: none; }
+  .photo-done { font-size: 0.78rem; color: var(--green); margin-top: 0.6rem; display: none; }
+  .photo-skip { font-size: 0.72rem; color: var(--text-light); margin-top: 0.6rem; cursor: pointer; text-decoration: underline; background: none; border: none; font-family: 'Jost', sans-serif; }
+  .photo-skip:hover { color: var(--text-mid); }
+</style>
+</head>
+<body>
+
+<div class="ornament">✦ &nbsp; ✦ &nbsp; ✦</div>
+
+<!-- Setup -->
+<div id="setup-screen">
+  <h2>One-time Setup</h2>
+  <p>Enter your Firebase details to connect this RSVP page to your guest list. Remembered in this browser after the first time.</p>
+  <div class="setup-field"><label>API Key</label><input type="text" id="s-apikey" placeholder="AIzaSy..." /></div>
+  <div class="setup-field"><label>Project ID</label><input type="text" id="s-projectid" placeholder="my-wedding-abc12" /></div>
+  <button id="btn-setup">Connect &amp; Continue</button>
+  <div id="setup-error"></div>
+</div>
+
+<!-- Entry -->
+<div id="entry-screen">
+  <div class="couple-name">Natasha<br/>&amp; <em>Deep</em></div>
+  <div class="wedding-date">Wedding Celebrations — 13th December 2026</div>
+  <div class="divider"><div class="divider-line"></div><span class="divider-star">✦</span><div class="divider-line"></div></div>
+  <div class="entry-label">Enter your invitation code</div>
+  <input type="text" id="code-input" placeholder="e.g. PRIY4XK" maxlength="12" autocomplete="off" />
+  <button id="btn-enter">View My Invite</button>
+  <div id="error-msg"></div>
+  <div id="spinner">Looking up your invitation…</div>
+</div>
+
+<!-- Invite -->
+<div id="invite-screen">
+  <div class="invite-card">
+    <div class="invite-header">
+      <div class="inv-ornament">✦ &nbsp; You are cordially invited &nbsp; ✦</div>
+      <div class="inv-greeting">Warmly welcoming</div>
+      <div class="inv-name" id="guest-display-name">&nbsp;</div>
+      <div class="inv-sub">to the celebrations of</div>
+    </div>
+    <div class="invite-body">
+      <div class="invite-intro">We joyfully request the pleasure of your company<br/>as we celebrate love, togetherness, and new beginnings.</div>
+      <div class="events-heading">Your personal invite includes</div>
+      <div id="events-list"></div>
+
+      <!-- STEP A: Will you attend? -->
+      <div class="rsvp-section" id="step-attend">
+        <div class="rsvp-question">Will you be joining us?</div>
+        <div class="rsvp-btns">
+          <button class="btn-yes" id="btn-yes">Joyfully attending</button>
+          <button class="btn-no"  id="btn-no">Regretfully unable</button>
+        </div>
+      </div>
+
+      <!-- STEP B: How many + which events (shown only if attending) -->
+      <div class="rsvp-section step" id="step-details">
+        <div class="rsvp-question">Wonderful! A few quick details</div>
+
+        <!-- Headcount -->
+        <div class="count-label">How many guests are attending?</div>
+        <div class="headcount-wrap">
+          <button class="count-btn" id="btn-minus">−</button>
+          <div class="count-num" id="count-display">1</div>
+          <button class="count-btn" id="btn-plus">+</button>
+        </div>
+
+        <!-- Per-event toggle -->
+        <div style="text-align:left; margin-top:1rem;">
+          <div class="events-heading">Which events will you attend?</div>
+          <div id="event-toggles"></div>
+        </div>
+
+        <button class="btn-submit" id="btn-submit">Confirm My RSVP</button>
+        <div class="rsvp-saving-msg" id="rsvp-saving">Saving your response…</div>
+      </div>
+
+      <!-- Confirmed state -->
+      <div id="rsvp-confirmed">
+        <div class="confirmed-icon" id="confirmed-icon"></div>
+        <div class="confirmed-text" id="confirmed-text"></div>
+        <div class="confirmed-summary" id="confirmed-summary" style="display:none"></div>
+      </div>
+    </div>
+
+      <!-- Photo upload (shown after confirmed) -->
+      <div class="photo-section" id="photo-section" style="display:none">
+        <div class="photo-title">One last thing — a little surprise! 📸</div>
+        <div class="photo-sub">Share a favourite photo of you with your partner on your wedding day.<br/>We'll make something special with it.</div>
+        <div class="photo-drop" id="photo-drop">
+          <input type="file" id="photo-input" accept="image/*" />
+          <div class="photo-drop-icon">🖼</div>
+          <div class="photo-drop-text">Tap to choose a photo</div>
+        </div>
+        <div class="photo-preview" id="photo-preview">
+          <img id="photo-img" src="" alt="Your photo" />
+        </div>
+        <button class="btn-upload-photo" id="btn-upload-photo">Send Photo ✦</button>
+        <div class="photo-status" id="photo-status">Uploading your photo…</div>
+        <div class="photo-done" id="photo-done">✓ Photo received! Thank you 🌸</div>
+        <div style="margin-top:0.75rem">
+          <button class="photo-skip" id="btn-photo-skip">Skip for now</button>
+        </div>
+      </div>
+  </div>
+  <div class="footer-note"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script type="module">
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, query, where,
+         getDocs, doc, updateDoc, serverTimestamp }
+       from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ── Event details ─────────────────────────────────
+const EVENTS = {
+  wedding: { label:"The Wedding",    icon:"✦",  date:"Saturday, 13th December 2026",  time:"11:00 AM", venue:"BAPS Mandir, Nadiad, Gujarat"    },
+  haldi:   { label:"Haldi Ceremony", icon:"🌿", date:"Friday, 12th December 2026",    time:"10:00 AM", venue:"BAPS Mandir, Nadiad, Gujarat"       },
+  sangeet: { label:"Sangeet Night",  icon:"◈",  date:"Thursday, 12th December 2026",  time:"7:00 PM",  venue:"BAPS Mandir, Nadiad, Gujarat" },
+  mehendi: { label:"Mehendi",        icon:"◇",  date:"Friday, 12th December 2026",    time:"3:00 PM",  venue:"BAPS Mandir, Nadiad, Gujarat"       },
+};
+
+// ── State ─────────────────────────────────────────
+let db           = null;
+let guestDocId   = null;
+let guestEvents  = [];          // events this guest is invited to
+let attendingEvents = new Set(); // which they will actually attend
+let headcount    = 1;
+
+// ── DOM refs ──────────────────────────────────────
+const elSetup       = document.getElementById("setup-screen");
+const elEntry       = document.getElementById("entry-screen");
+const elInvite      = document.getElementById("invite-screen");
+const elBtnSetup    = document.getElementById("btn-setup");
+const elSetupErr    = document.getElementById("setup-error");
+const elCode        = document.getElementById("code-input");
+const elBtnEnter    = document.getElementById("btn-enter");
+const elError       = document.getElementById("error-msg");
+const elSpinner     = document.getElementById("spinner");
+const elName        = document.getElementById("guest-display-name");
+const elEventsList  = document.getElementById("events-list");
+const elStepAttend  = document.getElementById("step-attend");
+const elStepDetails = document.getElementById("step-details");
+const elBtnYes      = document.getElementById("btn-yes");
+const elBtnNo       = document.getElementById("btn-no");
+const elCountDisp   = document.getElementById("count-display");
+const elBtnMinus    = document.getElementById("btn-minus");
+const elBtnPlus     = document.getElementById("btn-plus");
+const elEventToggles= document.getElementById("event-toggles");
+const elBtnSubmit   = document.getElementById("btn-submit");
+const elRsvpSaving  = document.getElementById("rsvp-saving");
+const elConfirmed   = document.getElementById("rsvp-confirmed");
+const elConfIcon    = document.getElementById("confirmed-icon");
+const elConfText    = document.getElementById("confirmed-text");
+const elConfSummary = document.getElementById("confirmed-summary");
+
+// ── All listeners here ────────────────────────────
+elBtnSetup.addEventListener("click",  doSetup);
+elBtnEnter.addEventListener("click",  doLookup);
+elCode.addEventListener("keydown", e => { if (e.key === "Enter") doLookup(); });
+elBtnYes.addEventListener("click",   () => showDetailsStep());
+elBtnNo.addEventListener("click",    () => submitRSVP("no", 0, []));
+elBtnMinus.addEventListener("click",  () => changeCount(-1));
+elBtnPlus.addEventListener("click",   () => changeCount(+1));
+elBtnSubmit.addEventListener("click", () => submitRSVP("yes", headcount, [...attendingEvents]));
+
+// ── Load saved Firebase config ────────────────────
+const saved = localStorage.getItem("weddingFirebaseConfig");
+if (saved) {
+  try { initDB(JSON.parse(saved)); }
+  catch { localStorage.removeItem("weddingFirebaseConfig"); showSetupScreen(); }
+} else {
+  showSetupScreen();
+}
+
+// ════════════════════════════════════════════════
+//  SETUP
+// ════════════════════════════════════════════════
+async function doSetup() {
+  const apiKey    = document.getElementById("s-apikey").value.trim();
+  const projectId = document.getElementById("s-projectid").value.trim();
+  if (!apiKey || !projectId) { showSetupErr("Both fields are required."); return; }
+
+  elBtnSetup.disabled    = true;
+  elBtnSetup.textContent = "Connecting…";
+  elSetupErr.style.display = "none";
+
+  const cfg = { apiKey, projectId, authDomain: projectId+".firebaseapp.com", storageBucket: projectId+".appspot.com" };
+  const ok  = await initDB(cfg);
+  if (ok) localStorage.setItem("weddingFirebaseConfig", JSON.stringify(cfg));
+  else { elBtnSetup.disabled = false; elBtnSetup.textContent = "Connect & Continue"; }
+}
+
+async function initDB(cfg) {
+  try {
+    const existing = getApps().find(a => a.name === "wedding-rsvp");
+    const app = existing || initializeApp(cfg, "wedding-rsvp");
+    db = getFirestore(app);
+    await getDocs(query(collection(db,"guests"), where("code","==","__test__")));
+    elSetup.style.display = "none";
+    elEntry.style.display = "block";
+    const urlCode = new URLSearchParams(window.location.search).get("code");
+    if (urlCode) { elCode.value = urlCode.toUpperCase(); doLookup(); }
+    return true;
+  } catch(e) {
+    showSetupErr("Could not connect: " + e.message);
+    db = null; return false;
+  }
+}
+
+function showSetupScreen() { elSetup.style.display = "block"; elEntry.style.display = "none"; }
+function showSetupErr(msg) { elSetupErr.textContent = msg; elSetupErr.style.display = "block"; }
+
+// ════════════════════════════════════════════════
+//  LOOKUP
+// ════════════════════════════════════════════════
+async function doLookup() {
+  const code = elCode.value.trim().toUpperCase();
+  if (!code) { showErr("Please enter your invitation code."); return; }
+  elError.style.display = "none";
+  elSpinner.style.display = "block";
+  elBtnEnter.disabled = true;
+
+  try {
+    const snap = await getDocs(query(collection(db,"guests"), where("code","==",code)));
+    elSpinner.style.display = "none";
+    elBtnEnter.disabled = false;
+    if (snap.empty) { showErr("We couldn't find that code. Please check and try again."); return; }
+    const d = snap.docs[0];
+    renderInvite({ id: d.id, ...d.data() });
+  } catch(e) {
+    elSpinner.style.display = "none";
+    elBtnEnter.disabled = false;
+    showErr("Something went wrong: " + e.message);
+  }
+}
+
+// ════════════════════════════════════════════════
+//  RENDER INVITE
+// ════════════════════════════════════════════════
+function renderInvite(guest) {
+  guestDocId  = guest.id;
+  guestEvents = guest.events || [];
+
+  elEntry.style.display  = "none";
+  elInvite.style.display = "block";
+  elName.textContent = guest.name;
+
+  // Static event display
+  elEventsList.innerHTML = guestEvents.map(key => {
+    const ev = EVENTS[key]; if (!ev) return "";
+    return `<div class="event-block ev-${key}">
+      <div class="event-icon">${ev.icon}</div>
+      <div>
+        <div class="event-name">${ev.label}</div>
+        <div class="event-venue">${ev.venue}</div>
+        <div class="event-date">${ev.date} · ${ev.time}</div>
+      </div>
+    </div>`;
+  }).join("");
+
+  // If already responded, show confirmed screen
+  if (guest.rsvp === "yes" || guest.rsvp === "no") {
+    showAlreadyConfirmed(guest);
+    return;
+  }
+
+  elStepAttend.style.display = "block";
+}
+
+// ════════════════════════════════════════════════
+//  STEP B — details (headcount + event selection)
+// ════════════════════════════════════════════════
+function showDetailsStep() {
+  elStepAttend.style.display  = "none";
+  elStepDetails.classList.add("active");
+
+  // Reset headcount
+  headcount = 1;
+  elCountDisp.textContent = "1";
+
+  // Default: attending ALL invited events
+  attendingEvents = new Set(guestEvents);
+  buildEventToggles();
+}
+
+function buildEventToggles() {
+  elEventToggles.innerHTML = guestEvents.map(key => {
+    const ev = EVENTS[key]; if (!ev) return "";
+    const isOn = attendingEvents.has(key);
+    return `
+      <div class="event-select-block ev-${key} ${isOn ? "attending" : "skipping"}" data-key="${key}">
+        <div class="ev-select-left">
+          <div class="ev-select-icon ev-${key}">${ev.icon}</div>
+          <div>
+            <div class="ev-select-name ev-${key}">${ev.label}</div>
+            <div class="ev-select-date">${ev.date} · ${ev.time}</div>
+          </div>
+        </div>
+        <div class="ev-toggle">${isOn ? "✓" : ""}</div>
+      </div>`;
+  }).join("");
+
+  // Wire toggle clicks
+  elEventToggles.querySelectorAll(".event-select-block").forEach(block => {
+    block.addEventListener("click", () => {
+      const key = block.dataset.key;
+      if (attendingEvents.has(key)) {
+        attendingEvents.delete(key);
+        block.classList.remove("attending");
+        block.classList.add("skipping");
+        block.querySelector(".ev-toggle").textContent = "";
+      } else {
+        attendingEvents.add(key);
+        block.classList.add("attending");
+        block.classList.remove("skipping");
+        block.querySelector(".ev-toggle").textContent = "✓";
+      }
+    });
+  });
+}
+
+function changeCount(delta) {
+  headcount = Math.max(1, Math.min(20, headcount + delta));
+  elCountDisp.textContent = headcount;
+}
+
+// ════════════════════════════════════════════════
+//  SUBMIT RSVP
+// ════════════════════════════════════════════════
+async function submitRSVP(answer, count, eventsAttending) {
+  // Disable all action buttons
+  elBtnYes.disabled    = true;
+  elBtnNo.disabled     = true;
+  elBtnSubmit.disabled = true;
+  elRsvpSaving.style.display = "block";
+
+  try {
+    await updateDoc(doc(db, "guests", guestDocId), {
+      rsvp:             answer,
+      headcount:        count,
+      eventsAttending:  eventsAttending,
+      rsvpAt:           serverTimestamp(),
+    });
+  } catch(e) {
+    console.error("RSVP save error:", e);
+  }
+
+  elRsvpSaving.style.display = "none";
+  elStepAttend.style.display  = "none";
+  elStepDetails.classList.remove("active");
+  renderConfirmed(answer, count, eventsAttending);
+
+  // Send confirmation email if guest has an email and EmailJS is configured
+  if (answer === "yes" || answer === "no") {
+    sendConfirmationEmail(answer, eventsAttending);
+  }
+}
+
+async function sendConfirmationEmail(answer, eventsAttending) {
+  try {
+    var cfg = JSON.parse(localStorage.getItem("weddingFirebaseConfig") || "null");
+    var ejsCfg = JSON.parse(localStorage.getItem("wedding_email_settings") || "null");
+    if (!ejsCfg || !ejsCfg.pubKey || !ejsCfg.serviceId || !ejsCfg.confirmTpl) return;
+
+    // Get guest email from Firestore doc
+    var snap = await getDocs(query(collection(db, "guests"), where("code", "==", elCode.value.trim().toUpperCase())));
+    if (snap.empty) return;
+    var guestData = snap.docs[0].data();
+    if (!guestData.contact || !guestData.contact.includes("@")) return;
+
+    emailjs.init({ publicKey: ejsCfg.pubKey });
+
+    var eventNames = (eventsAttending || []).map(function(e) {
+      var labels = { wedding:"The Wedding", haldi:"Haldi Ceremony", sangeet:"Sangeet Night", mehendi:"Mehendi" };
+      return labels[e] || e;
+    }).join(", ");
+
+    var templateParams = {
+      to_name:          guestData.name,
+      to_email:         guestData.contact,   // must match "To Email" in your template
+      reply_to:         guestData.contact,
+      rsvp_status:      answer === "yes" ? "Attending" : "Not attending",
+      events_attending: answer === "yes" ? eventNames : "—",
+      headcount:        answer === "yes" ? (guestData.headcount || 1) : 0,
+    };
+    var response = await emailjs.send(ejsCfg.serviceId, ejsCfg.confirmTpl, templateParams);
+    if (response.status === 200) {
+      console.log("Confirmation email sent to", guestData.contact);
+    }
+  } catch(e) {
+    console.error("Confirmation email failed:", e);
+  }
+}
+
+// ════════════════════════════════════════════════
+//  CONFIRMED SCREEN
+// ════════════════════════════════════════════════
+function renderConfirmed(answer, count, eventsAttending) {
+  elConfirmed.style.display = "block";
+
+  if (answer === "yes") {
+    elConfIcon.textContent = "🌸";
+    elConfText.textContent = `We are so thrilled to celebrate with you${count > 1 ? " and your " + (count - 1) + " guest" + (count > 2 ? "s" : "") : ""}. See you there!`;
+
+    // Summary of which events
+    elConfSummary.style.display = "block";
+    const rows = guestEvents.map(key => {
+      const ev = EVENTS[key]; if (!ev) return "";
+      const going = eventsAttending.includes(key);
+      return `<div class="confirmed-event-row">
+        <span class="${going ? "tick" : "cross"}">${going ? "✓" : "✗"}</span>
+        <span style="color:${going ? "var(--text-dark)" : "var(--text-light)"}">${ev.label}</span>
+        ${going ? "" : '<span style="font-size:0.7rem;color:var(--text-light)">(not attending)</span>'}
+      </div>`;
+    }).join("");
+    elConfSummary.innerHTML = `<div class="confirmed-summary-label">Your event attendance</div>${rows}`;
+  } else {
+    elConfIcon.textContent = "✦";
+    elConfText.textContent = "We will miss you dearly. Thank you for letting us know.";
+    elConfSummary.style.display = "none";
+  }
+
+  // Show photo upload section only for Yes, and only if not already uploaded
+  if (answer === "yes") {
+    setTimeout(showPhotoSection, 600);
+  }
+}
+
+function showAlreadyConfirmed(guest) {
+  elStepAttend.style.display = "none";
+  renderConfirmed(
+    guest.rsvp,
+    guest.headcount || 1,
+    guest.eventsAttending || guest.events || []
+  );
+  // If they confirmed yes but haven't uploaded a photo yet, show the section
+  if (guest.rsvp === "yes" && !guest.photoBase64) {
+    setTimeout(showPhotoSection, 400);
+  } else if (guest.rsvp === "yes" && guest.photoBase64) {
+    // Already uploaded — show done state
+    elPhotoSection.style.display = "block";
+    elPhotoDone.style.display    = "block";
+    elBtnPhotoSkip.style.display = "none";
+    // Show their existing photo
+    elPhotoImg.src               = guest.photoBase64;
+    elPhotoPreview.style.display = "block";
+  }
+}
+
+function showErr(msg) { elError.textContent = msg; elError.style.display = "block"; }
+
+// ════════════════════════════════════════════════
+//  PHOTO UPLOAD
+// ════════════════════════════════════════════════
+var selectedPhotoBase64 = null;
+var selectedPhotoType   = null;
+
+var elPhotoSection  = document.getElementById("photo-section");
+var elPhotoInput    = document.getElementById("photo-input");
+var elPhotoPreview  = document.getElementById("photo-preview");
+var elPhotoImg      = document.getElementById("photo-img");
+var elBtnUpload     = document.getElementById("btn-upload-photo");
+var elPhotoStatus   = document.getElementById("photo-status");
+var elPhotoDone     = document.getElementById("photo-done");
+var elBtnPhotoSkip  = document.getElementById("btn-photo-skip");
+
+elPhotoInput.addEventListener("change", function(e) {
+  var file = e.target.files[0];
+  if (!file) return;
+
+  // Allow up to 20MB raw — we compress it before storing
+  if (file.size > 20 * 1024 * 1024) {
+    alert("Please choose a photo under 20MB.");
+    return;
+  }
+
+  selectedPhotoType = file.type;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    // Compress using canvas before storing
+    var img = new Image();
+    img.onload = function() {
+      var canvas   = document.createElement("canvas");
+      var MAX_SIZE = 1200; // max width or height in px
+      var ratio    = Math.min(MAX_SIZE / img.width, MAX_SIZE / img.height, 1);
+      canvas.width  = Math.round(img.width  * ratio);
+      canvas.height = Math.round(img.height * ratio);
+      var ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      // Compress to JPEG at 80% quality
+      selectedPhotoBase64 = canvas.toDataURL("image/jpeg", 0.80);
+      elPhotoImg.src               = selectedPhotoBase64;
+      elPhotoPreview.style.display = "block";
+      elBtnUpload.style.display    = "block";
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+elBtnUpload.addEventListener("click", async function() {
+  if (!selectedPhotoBase64 || !guestDocId) return;
+  elBtnUpload.disabled        = true;
+  elPhotoStatus.style.display = "block";
+
+  try {
+    // Store base64 photo URL in Firestore on the guest doc
+    // We store just the base64 string — works without Firebase Storage billing
+    await updateDoc(doc(db, "guests", guestDocId), {
+      photoBase64: selectedPhotoBase64,
+      photoUploadedAt: serverTimestamp()
+    });
+    elPhotoStatus.style.display = "none";
+    elPhotoDone.style.display   = "block";
+    elBtnUpload.style.display   = "none";
+    elBtnPhotoSkip.style.display = "none";
+  } catch(e) {
+    elPhotoStatus.style.display = "none";
+    elBtnUpload.disabled        = false;
+    alert("Upload failed: " + e.message);
+  }
+});
+
+elBtnPhotoSkip.addEventListener("click", function() {
+  elPhotoSection.style.display = "none";
+});
+
+function showPhotoSection() {
+  elPhotoSection.style.display = "block";
+  elPhotoSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+// Modify renderConfirmed to show photo section after Yes RSVP
+// Patch: show photo section after a short delay when confirmed Yes
+</script>
+</body>
+</html>
